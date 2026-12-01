@@ -4,3 +4,6 @@ fuentes/juntos-en-camino/juntos-en-camino.md
 
 .DS_Store
 .claude/settings.local.json
+
+# Web generada para catequesis.ulpio.app (se publica con scripts/publicar.py)
+dist/

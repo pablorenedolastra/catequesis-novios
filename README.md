@@ -2,7 +2,7 @@
 
 Espacio de trabajo para preparar la catequesis mensual de novios, a partir del itinerario *Juntos en Camino +Q2*.
 
-Web pública: https://pablorenedolastra.github.io/catequesis-novios/
+Web pública: https://catequesis.ulpio.app (el enlace antiguo de GitHub Pages redirige ahí)
 
 ## Estructura
 
@@ -14,8 +14,8 @@ fuentes/
                        (el PDF y su texto solo en local, ver .gitignore)
 plantillas/            plantilla-catequesis.md, estructura de una sesión
 app/catequesis.html    la app del curso (fuente); sus datos van en el bloque "datos"
-scripts/publicar.py    genera docs/ a partir de la app
-docs/                  web pública (GitHub Pages): app, calendario .ics, PWA
+scripts/publicar.py    genera dist/ (la web) y la publica en catequesis.ulpio.app
+docs/                  enlace antiguo (GitHub Pages): redirección y calendario .ics
 CLAUDE.md              contexto y forma de trabajar para Claude
 ```
 
@@ -28,5 +28,5 @@ CLAUDE.md              contexto y forma de trabajar para Claude
 ## Cambiar fechas, casas o quién prepara
 
 1. Editar el bloque `<script type="application/json" id="datos">` de [app/catequesis.html](app/catequesis.html).
-2. `python3 scripts/publicar.py`
-3. Commit y push. La web se actualiza en un minuto y los calendarios suscritos (https://pablorenedolastra.github.io/catequesis-novios/catequesis.ics) en unas horas.
+2. `python3 scripts/publicar.py`: genera la web y la publica en https://catequesis.ulpio.app (Cloudflare, con la herramienta de `~/PERSONAL/ulpio`).
+3. Commit y push de `docs/`: actualiza el calendario de la dirección antigua, al que siguen suscritos los primeros catequistas. Los calendarios se refrescan en unas horas.

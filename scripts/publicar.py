@@ -1,26 +1,36 @@
-"""Genera la web pública (docs/) a partir de app/catequesis.html.
+"""Genera y publica la web de la catequesis a partir de app/catequesis.html.
 
 Uso (desde la raíz del repo):
-    python3 scripts/publicar.py
+    python3 scripts/publicar.py                  genera y publica en catequesis.ulpio.app
+    python3 scripts/publicar.py --sin-desplegar  solo genera los ficheros
 
 Produce:
-  docs/index.html          la app completa, instalable en el móvil (PWA)
-  docs/catequesis.ics      el calendario al que se suscriben los catequistas
-  docs/manifest.webmanifest, docs/sw.js, docs/icon.svg
+  dist/                    la app completa (PWA + calendario), que se publica en
+                           https://catequesis.ulpio.app con la herramienta de Ulpio
+  docs/                    el enlace antiguo de GitHub Pages: redirige a la web nueva
+                           y sigue sirviendo docs/catequesis.ics para que no se rompan
+                           los calendarios ya suscritos a la dirección antigua
 
 Los datos del curso están en el bloque <script type="application/json" id="datos">
 de app/catequesis.html. Para cambiar fechas, casas o quién prepara: editar ese
-bloque, ejecutar este script y subir docs/ (commit + push). GitHub Pages
-publica en un minuto; los calendarios suscritos se actualizan en unas horas.
+bloque, ejecutar este script y subir docs/ (commit + push), que actualiza el
+calendario antiguo. Los calendarios suscritos se actualizan en unas horas.
 """
 import json
 import re
+import shutil
+import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 APP = RAIZ / "app" / "catequesis.html"
 DOCS = RAIZ / "docs"
+DIST = RAIZ / "dist"
+WEB_NUEVA = "https://catequesis.ulpio.app/"
+ULPIO = Path.home() / "PERSONAL" / "ulpio" / "scripts" / "ulpio.py"
+ICONOS_PNG = ("icon-180.png", "icon-192.png", "icon-512.png")
 
 VTIMEZONE = """BEGIN:VTIMEZONE
 TZID:Europe/Madrid
@@ -168,6 +178,40 @@ def calendario(d: dict) -> str:
     return "\r\n".join(plegar(l) for l in lineas) + "\r\n"
 
 
+REDIRECCION = f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>De la mano: nueva dirección</title>
+<link rel="canonical" href="{WEB_NUEVA}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta http-equiv="refresh" content="0; url={WEB_NUEVA}">
+<script>location.replace("{WEB_NUEVA}" + location.search + location.hash);</script>
+<style>
+  body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:#f3eee5; color:#1f3a64;
+         font-family: Georgia, "Times New Roman", serif; padding:16px; text-align:center; }}
+  a {{ color:inherit; }}
+</style>
+</head>
+<body>
+  <p>La catequesis De la mano se ha mudado a<br><a href="{WEB_NUEVA}"><strong>catequesis.ulpio.app</strong></a></p>
+</body>
+</html>
+"""
+
+# Para quien instaló la app desde la dirección antigua: el service worker viejo se
+# sustituye por este, que se da de baja y borra su caché; la página redirige.
+SW_BAJA = """self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", e => {
+  e.waitUntil(self.registration.unregister()
+    .then(() => caches.keys())
+    .then(ks => Promise.all(ks.map(k => caches.delete(k)))));
+});
+"""
+
+
 def main() -> None:
     app = APP.read_text(encoding="utf-8")
     m = re.search(r'<script type="application/json" id="datos">(.*?)</script>', app, re.S)
@@ -177,14 +221,40 @@ def main() -> None:
 
     corte = app.index('<main class="app">')
     pagina = CABECERA + app[:corte] + "</head>\n<body>\n" + app[corte:] + REGISTRO_SW + "</body>\n</html>\n"
+    ics = calendario(d).encode("utf-8")
 
-    DOCS.mkdir(exist_ok=True)
-    (DOCS / "index.html").write_text(pagina, encoding="utf-8")
-    (DOCS / "catequesis.ics").write_bytes(calendario(d).encode("utf-8"))
-    (DOCS / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (DOCS / "sw.js").write_text(SW, encoding="utf-8")
+    # Web nueva, completa
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
+    (DIST / "index.html").write_text(pagina, encoding="utf-8")
+    (DIST / "catequesis.ics").write_bytes(ics)
+    (DIST / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DIST / "sw.js").write_text(SW, encoding="utf-8")
+    (DIST / "icon.svg").write_text(ICONO, encoding="utf-8")
+    (DIST / "_headers").write_text("/catequesis.ics\n  Content-Type: text/calendar; charset=utf-8\n", encoding="utf-8")
+    for png in ICONOS_PNG:
+        shutil.copy2(DOCS / png, DIST / png)
+
+    # Enlace antiguo (GitHub Pages): redirección + calendario
+    (DOCS / "index.html").write_text(REDIRECCION, encoding="utf-8")
+    (DOCS / "catequesis.ics").write_bytes(ics)
+    (DOCS / "sw.js").write_text(SW_BAJA, encoding="utf-8")
     (DOCS / "icon.svg").write_text(ICONO, encoding="utf-8")
-    print(f"docs/ generado: {len(d['plan'])} sesiones, del {d['plan'][0]['f']} al {d['plan'][-1]['f']}")
+    print(f"dist/ y docs/ generados: {len(d['plan'])} sesiones, del {d['plan'][0]['f']} al {d['plan'][-1]['f']}")
+
+    if "--sin-desplegar" in sys.argv:
+        return
+    if not ULPIO.exists():
+        raise SystemExit(f"No encuentro la herramienta de Ulpio en {ULPIO}")
+    subprocess.run([
+        sys.executable, str(ULPIO), "publicar", str(DIST),
+        "--nombre", "catequesis",
+        "--titulo", "Catequesis de novios",
+        "--descripcion", "De la mano: calendario y temas del curso 2026/2027",
+        "--origen", "pablorenedolastra/catequesis-novios",
+    ], check=True)
+    print("\nFalta subir docs/ (commit + push) para actualizar el calendario de la dirección antigua.")
 
 
 if __name__ == "__main__":

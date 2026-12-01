@@ -88,7 +88,7 @@ MANIFEST = {
 }
 
 # Red primero: con conexión siempre se ve lo último; sin conexión, la última copia.
-SW = """const CACHE = "de-la-mano-v1";
+SW = """const CACHE = "de-la-mano-v2";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

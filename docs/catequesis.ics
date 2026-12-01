@@ -28,7 +28,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:catequesis-2026-12-17@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20261217T201500
 DTEND;TZID=Europe/Madrid:20261217T221500
 SUMMARY:Catequesis de novios: Hombre y mujer los creó
@@ -41,7 +41,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-01-14@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270114T201500
 DTEND;TZID=Europe/Madrid:20270114T221500
 SUMMARY:Catequesis de novios: ¿Qué es el amor?
@@ -53,7 +53,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-02-04@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270204T201500
 DTEND;TZID=Europe/Madrid:20270204T221500
 SUMMARY:Catequesis de novios: Fidelidad
@@ -65,7 +65,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-03-04@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270304T201500
 DTEND;TZID=Europe/Madrid:20270304T221500
 SUMMARY:Catequesis de novios: La belleza de la sexualidad (I)
@@ -78,7 +78,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-04-08@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270408T201500
 DTEND;TZID=Europe/Madrid:20270408T221500
 SUMMARY:Catequesis de novios: La belleza de la sexualidad (II)
@@ -90,7 +90,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-04-29@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270429T201500
 DTEND;TZID=Europe/Madrid:20270429T221500
 SUMMARY:Catequesis de novios: La espiritualidad en el noviazgo
@@ -103,7 +103,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-05-27@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270527T201500
 DTEND;TZID=Europe/Madrid:20270527T221500
 SUMMARY:Catequesis de novios: Proyecto de vida familiar
@@ -116,7 +116,7 @@ URL:https://pablorenedolastra.github.io/catequesis-novios/
 END:VEVENT
 BEGIN:VEVENT
 UID:catequesis-2027-06-17@catequesis-novios
-DTSTAMP:20261123T183500Z
+DTSTAMP:20261201T092938Z
 DTSTART;TZID=Europe/Madrid:20270617T201500
 DTEND;TZID=Europe/Madrid:20270617T221500
 SUMMARY:Catequesis de novios: La dimensión social del noviazgo

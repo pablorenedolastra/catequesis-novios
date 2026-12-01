@@ -234,6 +234,11 @@ a { color: var(--blue); }
 .maps { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; }
 .sub-opts { display: grid; gap: 10px; margin-top: 18px; }
 .sub-opts .btn { justify-self: stretch; justify-content: center; padding: 13px; font-size: 14px; }
+.steps-title { margin: 20px 0 8px; font-size: 13px; font-weight: 800; color: var(--blue-ink); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: paso; display: grid; gap: 12px; }
+.steps li { counter-increment: paso; display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 14px; }
+.steps li::before { content: counter(paso); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--blue-soft); color: var(--blue-ink); }
+.steps svg.inline { width: 16px; height: 16px; vertical-align: -3px; color: var(--blue); }
 .sub-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 
 .empty { text-align: center; padding: 32px 16px; color: var(--muted); }
@@ -347,6 +352,9 @@ a { color: var(--blue); }
     left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
     file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M15 15l-3 3-3-3M12 12v6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>',
+    share: '<svg class="inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>',
+    dots: '<svg class="inline" viewBox="0 0 24 24" fill="currentColor" aria-label="menú"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
     calPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M16 2v4M8 2v4M3 10h18M19 16v6M16 19h6"/></svg>'
   };
 
@@ -397,6 +405,7 @@ a { color: var(--blue); }
         <div class="course">Curso 2026/2027 · Jueves a las ${HORA}</div>
         <div class="pills">
           <button class="pill blue" type="button" data-subscribe>${ICON.calPlus} Añadir a mi calendario</button>
+          ${canInstall() ? `<button class="pill blue" type="button" data-install>${ICON.phone} Instalar en el móvil</button>` : ""}
         </div>
       </header>`;
     if (!list.length) {
@@ -640,6 +649,50 @@ a { color: var(--blue); }
       <p class="sub-note">En Android, añádelo una vez desde Google Calendar en el ordenador y aparecerá en el móvil.</p>`);
   }
 
+  // ---------- Instalar como app (solo en la web, que tiene manifest) ----------
+  let installPrompt = null;
+  const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const canInstall = () => !!document.querySelector('link[rel="manifest"]') && !isStandalone();
+  const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = () => /Android/.test(navigator.userAgent);
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; });
+  window.addEventListener("appinstalled", () => { installPrompt = null; renderHome(); });
+
+  const stepsIOS = `
+    <p class="steps-title">iPhone o iPad</p>
+    <ol class="steps">
+      <li><span>Abre esta página en <strong>Safari</strong>. Si llegaste desde WhatsApp, toca los tres puntos y elige «Abrir en Safari».</span></li>
+      <li><span>Toca el botón <strong>Compartir</strong> ${ICON.share} abajo en la pantalla.</span></li>
+      <li><span>Baja y elige <strong>Añadir a pantalla de inicio</strong>, y luego <strong>Añadir</strong>.</span></li>
+    </ol>`;
+  const stepsAndroid = `
+    <p class="steps-title">Android</p>
+    <ol class="steps">
+      <li><span>Abre esta página en <strong>Chrome</strong>. Si llegaste desde WhatsApp, toca los tres puntos y elige «Abrir en Chrome».</span></li>
+      <li><span>Toca el menú ${ICON.dots} arriba a la derecha.</span></li>
+      <li><span>Elige <strong>Instalar aplicación</strong> o <strong>Añadir a pantalla de inicio</strong>.</span></li>
+    </ol>`;
+
+  async function openInstall() {
+    if (installPrompt) {
+      const p = installPrompt; installPrompt = null;
+      p.prompt();
+      try { await p.userChoice; } catch (e) {}
+      return;
+    }
+    const steps = isAndroid() ? stepsAndroid : isIOS() ? stepsIOS : stepsIOS + stepsAndroid;
+    present(`
+      <div class="top">
+        <div>
+          <div class="section-label" style="margin:0;color:var(--blue)">Acceso directo</div>
+          <h2 id="sheet-title">Instalar en el móvil</h2>
+          <p class="sub">Queda en la pantalla de inicio con su icono y se abre como una app.</p>
+        </div>
+        <button class="close" type="button" data-close aria-label="Cerrar">${ICON.x}</button>
+      </div>
+      ${steps}`);
+  }
+
   function closeSheet() {
     scrim.classList.remove("open"); sheet.classList.remove("open");
     setTimeout(() => { scrim.hidden = true; sheet.hidden = true; }, 280);
@@ -663,6 +716,7 @@ a { color: var(--blue); }
     if (o) { openSheet(o.dataset.open); return; }
     if (e.target.closest("[data-close]") || e.target === scrim) { closeSheet(); return; }
     if (e.target.closest("[data-subscribe]")) { openSubscribe(); return; }
+    if (e.target.closest("[data-install]")) { openInstall(); return; }
     const cp = e.target.closest("[data-copy]");
     if (cp) {
       const done = () => { cp.textContent = "Enlace copiado"; };
